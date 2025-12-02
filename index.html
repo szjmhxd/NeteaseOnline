@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网易云音乐外链播放器</title>
+    <style>
+        /* 页面基础样式 */
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        /* 标题样式 */
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        /* 主容器样式 */
+        .main-container {
+            display: flex;
+            flex-direction: row;
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        /* 左侧功能区样式 */
+        .left-section {
+            flex: 1;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 右侧显示区样式 */
+        .right-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* 播放器容器样式 */
+        .player-container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 搜索区域样式 */
+        .search-section {
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .search-btn {
+            background-color: #31c27c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .search-btn:hover {
+            background-color: #29a86a;
+        }
+        
+        /* 搜索结果样式 */
+        .search-results {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        
+        .result-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .result-title {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .result-artist {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 歌曲详情样式 */
+        .song-details {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 歌词样式 */
+        .lyrics {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        /* 代码生成器样式 */
+        .code-generator {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 说明文本样式 */
+        .description {
+            color: #666;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.6;
+            margin-top: 30px;
+        }
+        
+        /* 代码块样式 */
+        .code-block {
+            background-color: #f0f0f0;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+        
+        /* 标签样式 */
+        .tag {
+            display: inline-block;
+            background-color: #e0e0e0;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        /* 按钮组样式 */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .btn {
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .btn:hover {
+            background-color: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <h1>网易云音乐外链播放器</h1>
+    
+    <div class="main-container">
+        <!-- 左侧功能区 -->
+        <div class="left-section">
+            <!-- 搜索功能 -->
+            <div class="search-section">
+                <h2>搜索</h2>
+                <div style="margin-bottom: 10px;">
+                    <label for="searchType">搜索类型：</label>
+                    <select id="searchType">
+                        <option value="1">单曲</option>
+                        <option value="100">歌手</option>
+                        <option value="10">专辑</option>
+                        <option value="1000">歌单</option>
+                    </select>
+                </div>
+                <input type="text" class="search-input" id="searchInput" placeholder="输入关键词">
+                <button class="search-btn" onclick="searchSong()">搜索</button>
+                
+                <!-- 搜索结果 -->
+                <div class="search-results" id="searchResults"></div>
+                
+                <!-- API返回结果展示 -->
+                <div style="margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>API返回结果</h3>
+                        <button class="btn" onclick="toggleApiResponse()" id="toggleBtn">折叠</button>
+                    </div>
+                    <div class="code-block" style="max-height: 300px; overflow-y: auto; width: 100%; max-width: 500px;" id="apiResponse"></div>
+                </div>
+            </div>
+            
+            <!-- 代码生成器 -->
+            <div class="code-generator">
+                <h2>代码生成器</h2>
+                <div>
+                    <label>资源类型：</label>
+                    <select id="resourceType">
+                        <option value="2">单曲</option>
+                        <option value="1">专辑</option>
+                        <option value="3">歌单</option>
+                        <option value="4">MV</option>
+                    </select>
+                </div>
+                <div style="margin-top: 10px;">
+                    <label>歌曲ID：</label>
+                    <input type="text" id="songId" placeholder="输入歌曲ID" value="3322383748">
+                </div>
+                <div style="margin-top: 10px;">
+                    <label>自动播放：</label>
+                    <select id="autoPlay">
+                        <option value="1">是</option>
+                        <option value="0">否</option>
+                    </select>
+                </div>
+                <div style="margin-top: 10px;">
+                    <label>播放器高度：</label>
+                    <input type="number" id="playerHeight" value="66">
+                </div>
+                <button class="btn" onclick="generateCode()" style="margin-top: 10px;">生成代码</button>
+                <div class="code-block" id="generatedCode"></div>
+            </div>
+        </div>
+        
+        <!-- 右侧显示区 -->
+        <div class="right-section">
+            <!-- 网易云音乐播放器iframe -->
+            <div class="player-container">
+                <iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width="330" height="86" id="musicPlayer" src="//music.163.com/outchain/player?type=2&id=3322383748&auto=1&height=66"></iframe>
+                
+                <!-- 播放控制按钮 -->
+                <div style="margin-top: 15px; text-align: center;">
+                    <button class="btn" onclick="playPrevious()">上一首</button>
+                    <button class="btn" onclick="playNext()">下一首</button>
+                    <span id="currentTrackInfo" style="margin-left: 15px; font-size: 14px;"></span>
+                </div>
+            </div>
+            
+            <!-- 歌曲详情 -->
+            <div class="song-details" id="songDetails">
+                <h2>歌曲详情</h2>
+                <div id="detailsContent">
+                    <p>搜索或选择歌曲查看详情</p>
+                </div>
+            </div>
+            
+            <!-- 歌词显示 -->
+            <div class="lyrics" id="lyricsSection">
+                <h2>歌词</h2>
+                <div id="lyricsContent">
+                    <p>搜索或选择歌曲查看歌词</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 说明信息 -->
+        <div class="description">
+            <h2>使用说明</h2>
+            <p>这是一个基于网易云音乐外链的播放器，支持搜索歌曲、查看详情和歌词等功能。</p>
+            
+            <h3>如何使用完整功能</h3>
+            <p>本项目包含前端页面和后端代理服务，需要同时启动才能使用完整功能：</p>
+            
+            <h4>1. 启动后端代理服务</h4>
+            <div class="code-block">
+# 进入backend目录<br>
+cd backend<br><br># 安装依赖<br>pip install -r requirements.txt<br><br># 启动服务<br>python app.py
+            </div>
+            <p>后端服务将在 <strong>http://localhost:5000</strong> 启动</p>
+            
+            <h4>2. 访问前端页面</h4>
+            <p>在浏览器中访问 <strong>http://localhost:8000</strong></p>
+            
+            <h4>3. 使用功能</h4>
+            <ul>
+                <li>在搜索框输入歌曲名或歌手名</li>
+                <li>点击"搜索"按钮</li>
+                <li>在搜索结果中点击感兴趣的歌曲</li>
+                <li>查看歌曲详情和歌词</li>
+                <li>使用代码生成器生成自定义iframe代码</li>
+            </ul>
+            
+            <h3>后端API接口</h3>
+            <div class="code-block">
+                <strong>搜索歌曲：</strong>http://localhost:5000/api/search?keyword=关键词<br>
+                <strong>歌曲详情：</strong>http://localhost:5000/api/song/detail?id=歌曲ID<br>
+                <strong>歌词接口：</strong>http://localhost:5000/api/song/lyric?id=歌曲ID<br>
+                <strong>歌曲直链：</strong>http://localhost:5000/api/song/url?id=歌曲ID
+            </div>
+            
+            <h3>技术说明</h3>
+            <ul>
+                <li>前端使用纯HTML、CSS、JavaScript开发</li>
+                <li>后端使用Python Flask框架</li>
+                <li>后端代理解决了浏览器跨域问题</li>
+                <li>支持响应式设计，适配不同屏幕尺寸</li>
+            </ul>
+        </div>
+    
+    <script>
+        // 播放列表相关变量
+        let currentSongId = '3322383748';
+        let playList = []; // 播放列表
+        let currentIndex = 0; // 当前播放索引
+        let isPlayListMode = false; // 是否处于播放列表模式
+        
+        // 搜索
+        function searchSong() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            const searchType = document.getElementById('searchType').value;
+            
+            if (!keyword) {
+                alert('请输入搜索关键词');
+                return;
+            }
+            
+            // 使用后端代理API
+            const url = `http://localhost:5000/api/search?keyword=${encodeURIComponent(keyword)}&type=${searchType}`;
+            
+            fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                // 显示API返回结果
+                document.getElementById('apiResponse').textContent = JSON.stringify(data, null, 2);
+                
+                // 根据搜索类型处理结果
+                if (searchType === '1') {
+                    // 单曲搜索结果
+                    let songs = [];
+                    if (data.result && data.result.songs) {
+                        songs = data.result.songs;
+                    } else if (data.result && data.result.tracks) {
+                        // 支持result.tracks字段
+                        songs = data.result.tracks;
+                    }
+                    
+                    if (songs.length > 0) {
+                        // 将搜索结果保存到播放列表
+                        playList = songs;
+                        isPlayListMode = true;
+                        currentIndex = 0;
+                        
+                        // 显示搜索结果
+                        displaySearchResults(songs);
+                        
+                        // 更新当前播放信息
+                        updateCurrentTrackInfo();
+                    } else {
+                        // 添加刷新按钮
+                        document.getElementById('searchResults').innerHTML = `
+                            <p>未找到相关歌曲，API返回：${JSON.stringify(data)}</p>
+                            <button class="btn" onclick="searchSong()" style="margin-top: 10px;">
+                                刷新重试
+                            </button>
+                        `;
+                    }
+                } else if (searchType === '100') {
+                    // 歌手搜索结果
+                    if (data.result && data.result.artists) {
+                        displayArtistResults(data.result.artists);
+                    } else {
+                        // 添加刷新按钮
+                        document.getElementById('searchResults').innerHTML = `
+                            <p>未找到相关歌手，API返回：${JSON.stringify(data)}</p>
+                            <button class="btn" onclick="searchSong()" style="margin-top: 10px;">
+                                刷新重试
+                            </button>
+                        `;
+                    }
+                } else if (searchType === '10') {
+                    // 专辑搜索结果
+                    if (data.result && data.result.albums) {
+                        displayAlbumResults(data.result.albums);
+                    } else {
+                        // 添加刷新按钮
+                        document.getElementById('searchResults').innerHTML = `
+                            <p>未找到相关专辑，API返回：${JSON.stringify(data)}</p>
+                            <button class="btn" onclick="searchSong()" style="margin-top: 10px;">
+                                刷新重试
+                            </button>
+                        `;
+                    }
+                } else if (searchType === '1000') {
+                    // 歌单搜索结果
+                    if (data.result && data.result.playlists) {
+                        displayPlaylistResults(data.result.playlists);
+                    } else {
+                        // 添加刷新按钮
+                        document.getElementById('searchResults').innerHTML = `
+                            <p>未找到相关歌单，API返回：${JSON.stringify(data)}</p>
+                            <button class="btn" onclick="searchSong()" style="margin-top: 10px;">
+                                刷新重试
+                            </button>
+                        `;
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('搜索失败:', error);
+                // 添加刷新按钮
+                document.getElementById('searchResults').innerHTML = `
+                    <p>搜索失败，请稍后重试</p>
+                    <button class="btn" onclick="searchSong()" style="margin-top: 10px;">
+                        刷新重试
+                    </button>
+                `;
+                document.getElementById('apiResponse').textContent = `搜索失败: ${error.message}`;
+            });
+        }
+        
+        // 显示单曲搜索结果
+        function displaySearchResults(songs) {
+            const resultsContainer = document.getElementById('searchResults');
+            resultsContainer.innerHTML = '';
+            
+            songs.forEach(song => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.onclick = () => selectSong(song);
+                
+                const artists = song.artists.map(artist => artist.name).join(', ');
+                
+                resultItem.innerHTML = `
+                    <div class="result-title">${song.name}</div>
+                    <div class="result-artist">${artists} - ${song.album.name}</div>
+                    <div class="tags">
+                        <span class="tag">ID: ${song.id}</span>
+                        <span class="tag">时长: ${formatTime(song.duration)}</span>
+                    </div>
+                `;
+                
+                resultsContainer.appendChild(resultItem);
+            });
+        }
+        
+        // 显示歌手搜索结果
+        function displayArtistResults(artists) {
+            const resultsContainer = document.getElementById('searchResults');
+            resultsContainer.innerHTML = '';
+            
+            artists.forEach(artist => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.onclick = () => getArtistSongs(artist.id, artist.name);
+                
+                resultItem.innerHTML = `
+                    <div class="result-title">${artist.name}</div>
+                    <div class="result-artist">${artist.albumSize}张专辑 · ${artist.musicSize}首歌曲</div>
+                    <div class="tags">
+                        <span class="tag">歌手ID: ${artist.id}</span>
+                        <span class="tag" style="background-color: #e8f0fe; color: #1890ff;">点击查看热门歌曲</span>
+                    </div>
+                `;
+                
+                resultsContainer.appendChild(resultItem);
+            });
+        }
+        
+        // 显示专辑搜索结果
+        function displayAlbumResults(albums) {
+            const resultsContainer = document.getElementById('searchResults');
+            resultsContainer.innerHTML = '';
+            
+            albums.forEach(album => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.onclick = () => getAlbumSongs(album.id, album.name);
+                
+                const artists = album.artists.map(artist => artist.name).join(', ');
+                
+                resultItem.innerHTML = `
+                    <div class="result-title">${album.name}</div>
+                    <div class="result-artist">${artists}</div>
+                    <div class="tags">
+                        <span class="tag">专辑ID: ${album.id}</span>
+                        <span class="tag">发行时间: ${new Date(album.publishTime).toLocaleDateString()}</span>
+                        <span class="tag">歌曲数: ${album.size}</span>
+                        <span class="tag" style="background-color: #e8f0fe; color: #1890ff;">点击查看专辑歌曲</span>
+                    </div>
+                `;
+                
+                resultsContainer.appendChild(resultItem);
+            });
+        }
+        
+        // 显示歌单搜索结果
+        function displayPlaylistResults(playlists) {
+            const resultsContainer = document.getElementById('searchResults');
+            resultsContainer.innerHTML = '';
+            
+            playlists.forEach(playlist => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.onclick = () => getPlaylistSongs(playlist.id, playlist.name);
+                
+                resultItem.innerHTML = `
+                    <div class="result-title">${playlist.name}</div>
+                    <div class="result-artist">${playlist.trackCount}首歌曲 · ${playlist.playCount}次播放</div>
+                    <div class="tags">
+                        <span class="tag">歌单ID: ${playlist.id}</span>
+                        <span class="tag" style="background-color: #e8f0fe; color: #1890ff;">点击查看歌单歌曲</span>
+                    </div>
+                `;
+                
+                resultsContainer.appendChild(resultItem);
+            });
+        }
+        
+        // 选择歌曲
+        function selectSong(song) {
+            currentSongId = song.id;
+            
+            // 如果处于播放列表模式，更新当前索引
+            if (isPlayListMode) {
+                currentIndex = playList.findIndex(item => item.id === song.id);
+                updateCurrentTrackInfo();
+            }
+            
+            // 更新播放器
+            updatePlayer(song.id);
+            
+            // 获取歌曲详情
+            getSongDetails(song.id);
+            
+            // 获取歌词
+            getLyrics(song.id);
+            
+            // 更新代码生成器的歌曲ID
+            document.getElementById('songId').value = song.id;
+        }
+        
+        // 更新当前播放信息
+        function updateCurrentTrackInfo() {
+            if (isPlayListMode && playList.length > 0) {
+                const currentSong = playList[currentIndex];
+                const artists = currentSong.artists.map(artist => artist.name).join(', ');
+                document.getElementById('currentTrackInfo').textContent = 
+                    `当前播放：${currentIndex + 1}/${playList.length} - ${currentSong.name} - ${artists}`;
+            } else {
+                document.getElementById('currentTrackInfo').textContent = '';
+            }
+        }
+        
+        // 播放下一首
+        function playNext() {
+            if (isPlayListMode && playList.length > 0) {
+                // 顺序播放，循环到第一首
+                currentIndex = (currentIndex + 1) % playList.length;
+                const nextSong = playList[currentIndex];
+                selectSong(nextSong);
+            }
+        }
+        
+        // 播放上一首
+        function playPrevious() {
+            if (isPlayListMode && playList.length > 0) {
+                // 顺序播放，循环到最后一首
+                currentIndex = (currentIndex - 1 + playList.length) % playList.length;
+                const prevSong = playList[currentIndex];
+                selectSong(prevSong);
+            }
+        }
+        
+        // 获取歌手热门歌曲
+        function getArtistSongs(artistId, artistName) {
+            // 使用后端代理API获取歌手热门歌曲
+            const url = `http://localhost:5000/api/artist/songs?id=${artistId}`;
+            
+            fetch(url)
+            .then(response => {
+                // 检查响应状态
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                // 检查响应内容类型
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error(`Response is not JSON, content-type: ${contentType}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('歌手API返回数据:', data);
+                
+                // 显示API返回结果
+                document.getElementById('apiResponse').textContent = JSON.stringify(data, null, 2);
+                
+                if (data.code === 200 && data.songs) {
+                    // 将歌手热门歌曲添加到播放列表
+                    playList = data.songs;
+                    isPlayListMode = true;
+                    currentIndex = 0;
+                    
+                    // 显示歌曲列表
+                    displaySearchResults(data.songs);
+                    
+                    // 更新当前播放信息
+                    updateCurrentTrackInfo();
+                    
+                    // 显示提示信息
+                    document.getElementById('searchResults').innerHTML = `<div style="background-color: #f6ffed; border: 1px solid #b7eb8f; padding: 10px; margin-bottom: 15px; color: #52c41a;">正在播放 ${artistName} 的热门歌曲</div>` + document.getElementById('searchResults').innerHTML;
+                } else {
+                    // 处理各种错误情况
+                    let errorMessage = '获取歌手歌曲失败';
+                    if (data.code) {
+                        errorMessage += `，错误码：${data.code}`;
+                    }
+                    if (data.msg) {
+                        errorMessage += `，错误信息：${data.msg}`;
+                    }
+                    // 添加刷新按钮
+                    document.getElementById('searchResults').innerHTML = `
+                        <p>${errorMessage}</p>
+                        <button class="btn" onclick="getArtistSongs('${artistId}', '${artistName}')" style="margin-top: 10px;">
+                            刷新重试
+                        </button>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('获取歌手歌曲失败:', error);
+                // 添加刷新按钮
+                document.getElementById('searchResults').innerHTML = `
+                    <p>获取歌手歌曲失败：${error.message}</p>
+                    <button class="btn" onclick="getArtistSongs('${artistId}', '${artistName}')" style="margin-top: 10px;">
+                        刷新重试
+                    </button>
+                `;
+                document.getElementById('apiResponse').textContent = `获取歌手歌曲失败: ${error.message}`;
+            });
+        }
+        
+        // 获取专辑歌曲
+        function getAlbumSongs(albumId, albumName) {
+            // 使用后端代理API获取专辑歌曲
+            const url = `http://localhost:5000/api/album/songs?id=${albumId}`;
+            
+            fetch(url)
+            .then(response => {
+                // 检查响应状态
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                // 检查响应内容类型
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error(`Response is not JSON, content-type: ${contentType}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('专辑API返回数据:', data);
+                
+                // 显示API返回结果
+                document.getElementById('apiResponse').textContent = JSON.stringify(data, null, 2);
+                
+                if (data.code === 200 && data.songs) {
+                    // 将专辑歌曲添加到播放列表
+                    playList = data.songs;
+                    isPlayListMode = true;
+                    currentIndex = 0;
+                    
+                    // 显示歌曲列表
+                    displaySearchResults(data.songs);
+                    
+                    // 更新当前播放信息
+                    updateCurrentTrackInfo();
+                    
+                    // 显示提示信息
+                    document.getElementById('searchResults').innerHTML = `<div style="background-color: #f6ffed; border: 1px solid #b7eb8f; padding: 10px; margin-bottom: 15px; color: #52c41a;">正在播放专辑《${albumName}》中的歌曲</div>` + document.getElementById('searchResults').innerHTML;
+                } else {
+                    // 处理各种错误情况
+                    let errorMessage = '获取专辑歌曲失败';
+                    if (data.code) {
+                        errorMessage += `，错误码：${data.code}`;
+                    }
+                    if (data.msg) {
+                        errorMessage += `，错误信息：${data.msg}`;
+                    }
+                    // 添加刷新按钮
+                    document.getElementById('searchResults').innerHTML = `
+                        <p>${errorMessage}</p>
+                        <button class="btn" onclick="getAlbumSongs('${albumId}', '${albumName}')" style="margin-top: 10px;">
+                            刷新重试
+                        </button>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('获取专辑歌曲失败:', error);
+                // 添加刷新按钮
+                document.getElementById('searchResults').innerHTML = `
+                    <p>获取专辑歌曲失败：${error.message}</p>
+                    <button class="btn" onclick="getAlbumSongs('${albumId}', '${albumName}')" style="margin-top: 10px;">
+                        刷新重试
+                    </button>
+                `;
+                document.getElementById('apiResponse').textContent = `获取专辑歌曲失败: ${error.message}`;
+            });
+        }
+        
+        // 获取歌单歌曲
+        function getPlaylistSongs(playlistId, playlistName) {
+            // 使用后端代理API获取歌单歌曲
+            const url = `http://localhost:5000/api/playlist/songs?id=${playlistId}`;
+            
+            fetch(url)
+            .then(response => {
+                // 检查响应状态
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                // 检查响应内容类型
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error(`Response is not JSON, content-type: ${contentType}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('歌单API返回数据:', data);
+                
+                // 显示API返回结果
+                document.getElementById('apiResponse').textContent = JSON.stringify(data, null, 2);
+                
+                if (data.code === 200) {
+                    // 检查不同的歌曲列表字段
+                    let songs = [];
+                    if (data.playlist && data.playlist.tracks) {
+                        songs = data.playlist.tracks;
+                    } else if (data.result && data.result.tracks) {
+                        songs = data.result.tracks;
+                    }
+                    
+                    if (songs.length > 0) {
+                        // 将歌单歌曲添加到播放列表
+                        playList = songs;
+                        isPlayListMode = true;
+                        currentIndex = 0;
+                        
+                        // 显示歌曲列表
+                        displaySearchResults(songs);
+                        
+                        // 更新当前播放信息
+                        updateCurrentTrackInfo();
+                        
+                        // 显示提示信息
+                        document.getElementById('searchResults').innerHTML = `<div style="background-color: #f6ffed; border: 1px solid #b7eb8f; padding: 10px; margin-bottom: 15px; color: #52c41a;">正在播放歌单《${playlistName}》中的歌曲</div>` + document.getElementById('searchResults').innerHTML;
+                    } else {
+                        // 处理各种错误情况
+                        let errorMessage = '获取歌单歌曲失败，未找到歌曲列表';
+                        if (data.code) {
+                            errorMessage += `，错误码：${data.code}`;
+                        }
+                        if (data.msg) {
+                            errorMessage += `，错误信息：${data.msg}`;
+                        }
+                        // 添加刷新按钮
+                        document.getElementById('searchResults').innerHTML = `
+                            <p>${errorMessage}</p>
+                            <button class="btn" onclick="getPlaylistSongs('${playlistId}', '${playlistName}')" style="margin-top: 10px;">
+                                刷新重试
+                            </button>
+                        `;
+                    }
+                } else {
+                    // 处理各种错误情况
+                    let errorMessage = '获取歌单歌曲失败';
+                    if (data.code) {
+                        errorMessage += `，错误码：${data.code}`;
+                    }
+                    if (data.msg) {
+                        errorMessage += `，错误信息：${data.msg}`;
+                    }
+                    // 添加刷新按钮
+                    document.getElementById('searchResults').innerHTML = `
+                        <p>${errorMessage}</p>
+                        <button class="btn" onclick="getPlaylistSongs('${playlistId}', '${playlistName}')" style="margin-top: 10px;">
+                            刷新重试
+                        </button>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('获取歌单歌曲失败:', error);
+                // 添加刷新按钮
+                document.getElementById('searchResults').innerHTML = `
+                    <p>获取歌单歌曲失败：${error.message}</p>
+                    <button class="btn" onclick="getPlaylistSongs('${playlistId}', '${playlistName}')" style="margin-top: 10px;">
+                        刷新重试
+                    </button>
+                `;
+                document.getElementById('apiResponse').textContent = `获取歌单歌曲失败: ${error.message}`;
+            });
+        }
+        
+        // 更新播放器
+        function updatePlayer(songId) {
+            const player = document.getElementById('musicPlayer');
+            player.src = `//music.163.com/outchain/player?type=2&id=${songId}&auto=1&height=66`;
+        }
+        
+        // 获取歌曲详情
+        function getSongDetails(songId) {
+            // 使用后端代理API
+            const url = `http://localhost:5000/api/song/detail?id=${songId}`;
+            
+            fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                console.log('歌曲详情API返回:', data);
+                if (data.songs && data.songs.length > 0) {
+                    const song = data.songs[0];
+                    const artists = song.artists.map(artist => artist.name).join(', ');
+                    
+                    document.getElementById('detailsContent').innerHTML = `
+                        <h3>${song.name}</h3>
+                        <p><strong>歌手：</strong>${artists}</p>
+                        <p><strong>专辑：</strong>${song.album.name}</p>
+                        <p><strong>时长：</strong>${formatTime(song.duration)}</p>
+                        <p><strong>歌曲ID：</strong>${song.id}</p>
+                        <p><strong>专辑ID：</strong>${song.album.id}</p>
+                        <div class="btn-group">
+                            <button class="btn" onclick="copyText('${song.id}')">复制歌曲ID</button>
+                            <a href="http://localhost:5000/api/song/url?id=${song.id}" class="btn" target="_blank">获取直链</a>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('detailsContent').innerHTML = `<p>获取歌曲详情失败，API返回：${JSON.stringify(data)}</p>`;
+                }
+            })
+            .catch(error => {
+                console.error('获取歌曲详情失败:', error);
+                document.getElementById('detailsContent').innerHTML = `<p>获取歌曲详情失败：${error.message}</p>`;
+            });
+        }
+        
+        // 获取歌词
+        function getLyrics(songId) {
+            // 使用后端代理API
+            const url = `http://localhost:5000/api/song/lyric?id=${songId}`;
+            
+            fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                console.log('歌词API返回:', data);
+                let lyrics = '暂无歌词';
+                if (data.lrc && data.lrc.lyric) {
+                    lyrics = data.lrc.lyric;
+                    // 解析歌词，去除时间标签
+                    lyrics = lyrics.replace(/\[\d{2}:\d{2}\.\d{3}\]/g, '').trim();
+                } else if (data.nolyric) {
+                    lyrics = '该歌曲暂无歌词';
+                } else if (data.uncollected) {
+                    lyrics = '该歌曲歌词未收录';
+                }
+                
+                document.getElementById('lyricsContent').innerHTML = `<pre>${lyrics}</pre>`;
+            })
+            .catch(error => {
+                console.error('获取歌词失败:', error);
+                document.getElementById('lyricsContent').innerHTML = `<p>获取歌词失败：${error.message}</p>`;
+            });
+        }
+        
+        // 生成代码
+        function generateCode() {
+            const type = document.getElementById('resourceType').value;
+            const songId = document.getElementById('songId').value;
+            const auto = document.getElementById('autoPlay').value;
+            const height = document.getElementById('playerHeight').value;
+            
+            const iframeCode = `<iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width="330" height="86" src="//music.163.com/outchain/player?type=${type}&id=${songId}&auto=${auto}&height=${height}"></iframe>`;
+            
+            document.getElementById('generatedCode').textContent = iframeCode;
+        }
+        
+        // 折叠/展开API返回结果
+        function toggleApiResponse() {
+            const apiResponse = document.getElementById('apiResponse');
+            const toggleBtn = document.getElementById('toggleBtn');
+            
+            if (apiResponse.style.maxHeight === '0px' || apiResponse.style.maxHeight === '') {
+                // 展开
+                apiResponse.style.maxHeight = '300px';
+                toggleBtn.textContent = '折叠';
+            } else {
+                // 折叠
+                apiResponse.style.maxHeight = '0px';
+                toggleBtn.textContent = '展开';
+            }
+        }
+        
+        // 辅助函数：格式化时间
+        function formatTime(milliseconds) {
+            const seconds = Math.floor(milliseconds / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 辅助函数：复制文本
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('复制成功');
+            }).catch(err => {
+                console.error('复制失败:', err);
+            });
+        }
+        
+        // 初始化：生成默认代码
+        generateCode();
+    </script>
+</body>
+</html>
